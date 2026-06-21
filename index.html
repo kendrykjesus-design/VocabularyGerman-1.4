@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AstroVocab - V3 Ultimate + Verbos</title>
+    <style>
+        /* =========================================
+           1. RESET Y VARIABLES (ESPACIO PROFUNDO)
+           ========================================= */
+        :root {
+            --bg-dark: #02040a;
+            --bg-light: #0a1020;
+            --neon-cyan: #00f0ff;
+            --neon-purple: #b026ff;
+            --neon-pink: #ff007b;
+            --glass-bg: rgba(10, 16, 32, 0.6);
+            --text-main: #f8f9fa;
+            --text-muted: #6b82b8;
+            --color-der: #3b82f6;
+            --color-die: #ef4444;
+            --color-das: #10b981;
+            --color-ninguno: #a855f7;
+            --xp-color: #ffd700;
+        }
+
+        html,
+        body,
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Estrellas animadas */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+            background-image:
+                radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 80px 70px, #00f0ff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 150px 140px, #b026ff, rgba(0, 0, 0, 0)),
+                radial-gradient(1.5px 1.5px at 250px 90px, #ffffff, rgba(0, 0, 0, 0));
+            background-repeat: repeat;
+            background-size: 300px 300px;
+            animation: cosmic-drift 40s linear infinite;
+        }
+
+        @keyframes cosmic-drift {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: -600px 600px;
+            }
+        }
+
+        /* Nebulosa de fondo */
+        .nebula {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.05), transparent 40%),
+                radial-gradient(circle at 70% 30%, rgba(176, 38, 255, 0.05), transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           2. HUD: BARRA DE EXPERIENCIA (XP)
+           ========================================= */
+        #hud-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(2, 4, 10, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 10px 5vw;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .lvl-badge {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #000;
+            font-weight: 900;
+            font-size: 1.2rem;
+            padding: 5px 12px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .lvl-badge.level-up {
+            transform: scale(1.3) rotate(5deg);
+            box-shadow: 0 0 20px #fff;
+        }
+
+        .xp-bar-wrapper {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .xp-bar-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            box-shadow: 0 0 10px var(--neon-cyan);
+            transition: width 0.4s ease-out;
+        }
+
+        .xp-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            line-height: 20px;
+            z-index: 2;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        /* =========================================
+           3. PANTALLAS
+           ========================================= */
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 100px 20px 120px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .screen.active-screen {
+            display: flex;
+            animation: fadeUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================================
+           4. DISEÑO DE BOTONES PREMIUM Y TABS
+           ========================================= */
+        h1,
+        h2,
+        h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .title-main {
+            font-size: 3.5rem;
+            margin-top: 5vh;
+            margin-bottom: 2vh;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(176, 38, 255, 0.4);
+            letter-spacing: -2px;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 2px 10px rgba(255, 255, 255, 0.05);
+            margin-bottom: 25px;
+        }
+
+        button {
+            width: 100%;
+            max-width: 500px;
+            min-height: 70px;
+            margin: 10px 0;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(26, 32, 53, 1) 0%, rgba(10, 15, 30, 1) 100%);
+            color: var(--text-main);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transform: rotate(45deg) translateY(-100%);
+            transition: transform 0.5s;
+            pointer-events: none;
+        }
+
+        button:active {
+            transform: scale(0.94) translateY(2px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 4px 10px rgba(0, 0, 0, 0.6);
+        }
+
+        button.btn-primary {
+            background: linear-gradient(180deg, rgba(30, 50, 90, 1) 0%, rgba(15, 20, 45, 1) 100%);
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            color: #fff;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+            box-shadow: 0 6px 20px rgba(0, 240, 255, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.3), inset 0 -3px 10px rgba(0, 240, 255, 0.2);
+        }
+
+        button.btn-primary:active {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), inset 0 5px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        button.btn-danger {
+            border-color: var(--color-die);
+            color: #ff6464;
+        }
+
+        button.btn-back {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            justify-content: flex-start;
+            color: var(--text-muted);
+            min-height: 40px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            padding: 0;
+            width: auto;
+        }
+
+        /* Pestañas */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            min-height: 50px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .tab-btn.active {
+            background: var(--neon-purple);
+            color: #fff;
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(176, 38, 255, 0.4);
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 65px;
+            border-radius: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--text-main);
+            padding: 0 20px;
+            margin-bottom: 15px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--neon-purple);
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.3), inset 0 2px 5px rgba(0, 0, 0, 0.5);
+            transform: scale(1.02);
+        }
+
+        /* =========================================
+           5. MASCOTA (BALEEN)
+           ========================================= */
+        #mascot-container {
+            position: fixed;
+            bottom: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            transition: bottom 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        #mascot-container.show {
+            bottom: 30px;
+        }
+
+        .mascot-whale {
+            font-size: 4.5rem;
+            filter: drop-shadow(0 0 15px rgba(0, 240, 255, 0.6));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .mascot-bubble {
+            background: rgba(10, 16, 32, 0.9);
+            border: 2px solid var(--neon-cyan);
+            backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 25px;
+            color: #fff;
+            font-weight: 900;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 240, 255, 0.3);
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .mascot-bubble.pop {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* =========================================
+           6. ELEMENTOS DE JUEGO Y LISTAS
+           ========================================= */
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .flex-row input {
+            flex-grow: 1;
+        }
+
+        .flex-row button {
+            width: 70px;
+        }
+
+        .checkbox-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:active {
+            transform: scale(0.98);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 28px;
+            height: 28px;
+            accent-color: var(--neon-cyan);
+        }
+
+        .word-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .word-item .de-text {
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+
+        .word-item .es-text {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .word-item .btn-del {
+            min-height: 50px;
+            width: 50px;
+            margin: 0;
+            border-radius: 14px;
+            font-size: 1.2rem;
+        }
+
+        .art-der {
+            color: var(--color-der);
+        }
+
+        .art-die {
+            color: var(--color-die);
+        }
+
+        .art-das {
+            color: var(--color-das);
+        }
+
+        .art-ninguno {
+            color: var(--color-ninguno);
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .game-grid button {
+            min-height: 120px;
+            font-size: 1.1rem;
+            flex-direction: column;
+            border-radius: 24px;
+            text-align: center;
+        }
+
+        .game-area {
+            width: 100%;
+            max-width: 500px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-top: 20px;
+            min-height: 40px;
+            text-align: center;
+        }
+
+        .correct-txt {
+            color: var(--color-das);
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.8);
+            animation: popText 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .wrong-txt {
+            color: var(--color-die);
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
+            animation: shakeText 0.3s;
+        }
+
+        @keyframes popText {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .correct-glow {
+            animation: correctGlow 0.7s ease;
+        }
+
+        @keyframes correctGlow {
+            0% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.03);
+                filter: brightness(1.25);
+                box-shadow: 0 0 25px rgba(0, 240, 255, 0.45);
+            }
+
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+        }
+
+        @keyframes shakeText {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Match Game Styles (Verbos) */
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .match-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-btn {
+            min-height: 55px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            margin: 0;
+        }
+
+        .match-btn.selected {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .match-btn.matched {
+            background: var(--color-das);
+            opacity: 0.5;
+            pointer-events: none;
+            border: none;
+        }
+
+        /* Flashcard */
+        .flashcard-container {
+            width: 100%;
+            height: 300px;
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .flashcard-front {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.2);
+        }
+
+        .flashcard-back {
+            background: rgba(176, 38, 255, 0.1);
+            border: 2px solid var(--neon-purple);
+            transform: rotateY(180deg);
+            box-shadow: 0 10px 30px rgba(176, 38, 255, 0.2);
+        }
+
+        .question-text {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .scramble-text {
+            font-size: 3rem;
+            letter-spacing: 10px;
+            color: var(--neon-cyan);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        .mastery-circle {
+            position: absolute;
+            top: 110px;
+            right: 20px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 4px solid;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .mastery-inner {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+
+        #top-buttons {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #top-buttons button {
+            width: 60px;
+            min-height: 60px;
+            border-radius: 50%;
+        }
+
+        /* Grid para inputs de verbos */
+        .verb-inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .verb-inputs-grid input {
+            min-height: 50px;
+            font-size: 1rem;
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="stars"></div>
+    <div class="nebula"></div>
+
+    <div id="hud-container">
+        <div class="lvl-badge" id="hud-level">LVL 1</div>
+        <div class="xp-bar-wrapper">
+            <div class="xp-bar-fill" id="hud-xp-fill"></div>
+            <div class="xp-text" id="hud-xp-text">0 / 100 XP</div>
+        </div>
+    </div>
+
+    <div id="top-buttons">
+        <button id="music-toggle">🎵</button>
+        <button id="google-login">☁️</button>
+        <button id="google-logout">🚪</button>
+    </div>
+
+    <div id="mascot-container">
+        <div class="mascot-bubble" id="mascot-bubble">¡Sehr gut!</div>
+        <div class="mascot-whale">🐋</div>
+    </div>
+
+    <div id="screen-menu" class="screen active-screen">
+        <h1 class="title-main">AstroVocab</h1>
+        <div id="login-status"
+            style="font-weight: 900; color: #ef4444; margin-bottom: 25px; font-size: 1rem; background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 10px;">
+            ❌ No conectado
+        </div>
+        <button type="button" class="btn-primary interactive-btn" id="btn-go-sim-type">🚀 INICIAR SIMULACIÓN</button>
+        <button type="button" class="interactive-btn" id="btn-go-library">📚 GESTOR DE DATOS</button>
+    </div>
+
+    <div id="screen-sim-type" class="screen">
+        <button type="button" class="btn-back interactive-btn" data-target="screen-menu">← ABORTAR AL INICIO</button>
+        <h2 style="color:var(--neon-cyan);">¿QUÉ DESEAS PRACTICAR?</h2>
+        <button type="button" class="btn-primary interactive-btn mode-select-btn" data-mode="vocab">📖
+            VOCABULARIO</button>
+        <button type="button" class="btn-primary interactive-btn mode-select-btn" data-mode="verbs">⚙️ VERBOS</button>
+    </div>
+
+    <div id="screen-library" class="screen">
+        <button type="button" class="btn-back interactive-btn" data-target="screen-menu">← ABORTAR AL INICIO</button>
+        <h2>BASE DE DATOS</h2>
+
+        <div class="tabs-container">
+            <button class="tab-btn active interactive-btn" id="lib-tab-vocab">VOCABULARIO</button>
+            <button class="tab-btn interactive-btn" id="lib-tab-verbs">VERBOS</button>
+        </div>
+
+        <div class="glass-panel">
+            <h3 style="color:var(--text-muted); font-size:1rem;" id="lbl-tus-listas">TUS LISTAS (Vocabulario)</h3>
+            <select id="lib-slot-select"></select>
+            <div class="flex-row" style="margin-top: 15px;">
+                <input type="text" id="new-slot-name" placeholder="Nombre nueva lista..." autocomplete="off">
+                <button type="button" class="btn-primary interactive-btn" id="btn-create-slot">➕</button>
+            </div>
+            <button type="button" class="btn-danger interactive-btn" id="btn-delete-slot" style="margin-top: 15px;">🗑️
+                BORRAR LISTA ACTUAL</button>
+        </div>
+
+        <div class="glass-panel" id="vocab-creator-panel">
+            <h3 style="color:var(--neon-cyan); font-size:1.2rem;">NUEVA PALABRA</h3>
+            <select id="lib-article">
+                <option value="ninguno">Ninguno (Otros)</option>
+                <option value="der">der (Masc)</option>
+                <option value="die">die (Fem)</option>
+                <option value="das">das (Neutro)</option>
+            </select>
+            <input type="text" id="lib-word-de" placeholder="Alemán (ej. Apfel)" autocomplete="off">
+            <input type="text" id="lib-word-es" placeholder="Español (ej. Manzana)" autocomplete="off">
+            <button type="button" class="btn-primary interactive-btn" id="btn-save-word"
+                style="background: var(--color-das); border:none; color:#000;">💾 GUARDAR PALABRA</button>
+        </div>
+
+        <div class="glass-panel" id="verb-creator-panel" style="display:none;">
+            <h3 style="color:var(--neon-purple); font-size:1.2rem;">NUEVO VERBO</h3>
+            <select id="lib-verb-type">
+                <option value="regular">Regular (Agrupado)</option>
+                <option value="irregular">Irregular (Separado)</option>
+            </select>
+            <input type="text" id="lib-verb-de" placeholder="Verbo Base Alemán (ej. machen)" autocomplete="off">
+            <input type="text" id="lib-verb-es" placeholder="Español (ej. hacer)" autocomplete="off">
+
+            <div style="color:var(--text-muted); font-size:0.9rem; margin-bottom:5px;">Conjugaciones:</div>
+
+            <div id="verb-inputs-regular" class="verb-inputs-grid">
+                <input type="text" id="v-reg-ich" placeholder="ich (ej. mache)" autocomplete="off">
+                <input type="text" id="v-reg-du" placeholder="du (ej. machst)" autocomplete="off">
+                <input type="text" id="v-reg-er" placeholder="er/sie/es (ej. macht)" autocomplete="off">
+                <input type="text" id="v-reg-wir" placeholder="wir/sie/Sie (ej. machen)" autocomplete="off">
+                <input type="text" id="v-reg-ihr" placeholder="ihr (ej. macht)" autocomplete="off"
+                    style="grid-column: span 2;">
+            </div>
+
+            <div id="verb-inputs-irregular" class="verb-inputs-grid" style="display:none;">
+                <input type="text" id="v-irr-ich" placeholder="ich" autocomplete="off">
+                <input type="text" id="v-irr-du" placeholder="du" autocomplete="off">
+                <input type="text" id="v-irr-er" placeholder="er/sie/es" autocomplete="off">
+                <input type="text" id="v-irr-wir" placeholder="wir" autocomplete="off">
+                <input type="text" id="v-irr-sie" placeholder="sie/Sie" autocomplete="off">
+                <input type="text" id="v-irr-ihr" placeholder="ihr" autocomplete="off">
+            </div>
+
+            <button type="button" class="btn-primary interactive-btn" id="btn-save-verb"
+                style="background: var(--color-das); border:none; color:#000;">💾 GUARDAR VERBO</button>
+        </div>
+
+        <select id="sort-words">
+            <option value="worst">📉 Peores</option>
+            <option value="best">📈 Mejores</option>
+            <option value="seen">🔥 Más practicados</option>
+            <option value="new">🆕 Nunca vistos</option>
+        </select>
+        <div style="width: 100%; max-width: 500px;" id="lib-word-list"></div>
+    </div>
+
+    <div id="screen-games-menu" class="screen">
+        <button type="button" class="btn-back interactive-btn" data-target="screen-sim-type">← CAMBIAR MODO</button>
+
+        <div class="glass-panel" style="padding: 15px 20px;">
+            <h3 style="margin: 0 0 15px 0; color:var(--text-muted); font-size:1rem;" id="lbl-game-slots">1. SELECCIONA
+                LISTAS</h3>
+            <div class="checkbox-list" id="games-checkbox-list"></div>
+        </div>
+
+        <h3 style="margin-top: 10px; color:var(--neon-cyan);">2. ELIGE MODO</h3>
+
+        <div id="vocab-games" class="game-grid">
+            <button type="button" class="game-launcher btn-primary interactive-btn"
+                data-game="1">🃏<br>FLASHCARDS</button>
+            <button type="button" class="game-launcher btn-primary interactive-btn"
+                data-game="2">🎨<br>ARTÍCULO</button>
+            <button type="button" class="game-launcher btn-primary interactive-btn" data-game="3">🇩🇪 ➔ 🇪🇸<br>OPC.
+                MÚLTIPLE</button>
+            <button type="button" class="game-launcher btn-primary interactive-btn" data-game="4">🇪🇸 ➔ 🇩🇪<br>OPC.
+                MÚLTIPLE</button>
+            <button type="button" class="game-launcher btn-primary interactive-btn"
+                data-game="5">⌨️<br>ESCRITURA</button>
+            <button type="button" class="game-launcher btn-primary interactive-btn"
+                data-game="6">🧩<br>SCRAMBLE</button>
+        </div>
+
+        <div id="verb-games" class="game-grid" style="display:none;">
+            <button type="button" class="game-launcher btn-primary interactive-btn"
+                data-game="7">⌨️<br>CONJUGAR<br><span style="font-size:0.8rem;color:#ccc;">(Escribir)</span></button>
+            <button type="button" class="game-launcher btn-primary interactive-btn" data-game="8">🔗<br>UNIR<br><span
+                    style="font-size:0.8rem;color:#ccc;">(Pronombres)</span></button>
+        </div>
+    </div>
+
+    <div id="screen-game-active" class="screen">
+        <button type="button" class="btn-back interactive-btn" data-target="screen-games-menu" id="btn-end-game">←
+            TERMINAR SIMULACIÓN</button>
+        <h2 id="game-title" style="color:var(--neon-cyan);">JUEGO</h2>
+        <div class="game-area" id="game-container"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCAa1l27kaoKL5hTjyTBfbVVfvd2wtxiyk",
+            authDomain: "astrovocab.firebaseapp.com",
+            projectId: "astrovocab",
+            storageBucket: "astrovocab.firebasestorage.app",
+            messagingSenderId: "369235912628",
+            appId: "1:369235912628:web:031e7b32d429d0233634e1"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        window.firebaseStuff = { auth, db, provider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, doc, setDoc, getDoc };
+    </script>
+
+    <script type="module">
+        // -------------------------------------------------------------
+        // SOLUCIÓN A CHROME MÓVIL: Función auto-ejecutable sin esperar DOM
+        // -------------------------------------------------------------
+        (async function initAstroApp() {
+            let currentUser = null;
+            let appData = null;
+            let STORAGE_KEY = 'AstroVocabData_v3_guest';
+
+            // ESTADOS GLOBALES
+            let currentLibTab = 'vocab';
+            let currentSimMode = 'vocab';
+
+            // ALMACENAMIENTO SEGURO
+            function safeGetLocal(key) {
+                try { return localStorage.getItem(key); } catch (e) { return null; }
+            }
+            function safeSetLocal(key, val) {
+                try { localStorage.setItem(key, val); } catch (e) { console.warn("Memoria local bloqueada"); }
+            }
+
+            function repairDataStruct(data) {
+                if (!data) return;
+                if (!data.slots) data.slots = [{ id: 'default_1', name: 'Mi Primera Lista', words: [] }];
+                data.slots.forEach(slot => {
+                    if (!slot.words) slot.words = [];
+                    slot.words.forEach(word => {
+                        if (typeof word.seen !== 'number') word.seen = 0;
+                        if (typeof word.correct !== 'number') word.correct = 0;
+                        if (typeof word.wrong !== 'number') word.wrong = 0;
+                    });
+                });
+                if (!data.verbSlots) data.verbSlots = [{ id: 'vslot_default', name: 'Mis Primeros Verbos', verbs: [] }];
+                data.verbSlots.forEach(slot => {
+                    if (!slot.verbs) slot.verbs = [];
+                    slot.verbs.forEach(v => {
+                        if (typeof v.seen !== 'number') v.seen = 0;
+                        if (typeof v.correct !== 'number') v.correct = 0;
+                        if (typeof v.wrong !== 'number') v.wrong = 0;
+                        if (!v.conjugations) v.conjugations = {};
+                    });
+                });
+            }
+
+            const localGuestData = safeGetLocal(STORAGE_KEY);
+            if (localGuestData) {
+                try { appData = JSON.parse(localGuestData); } catch (e) { }
+            }
+            if (!appData || !appData.level) {
+                appData = { level: 1, xp: 0, slots: [], verbSlots: [] };
+            }
+            repairDataStruct(appData);
+
+            // ==========================================
+            // MOTOR DE AUDIO Y VOZ (BLINDADO PARA MÓVILES)
+            // ==========================================
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            let audioCtx = null;
+
+            function initAudio() {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            }
+
+            function playTone(freq, type, duration, vol = 0.1) {
+                if (!audioCtx) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
+                } catch (e) { }
+            }
+
+            // FUNCIÓN DE VOZ A PRUEBA DE COLAPSOS
+            function speakGerman(text) {
+                try {
+                    if (!window.speechSynthesis) return;
+
+                    // Cancelar audios pegados es vital en Android
+                    window.speechSynthesis.cancel();
+
+                    // Micro-retraso para darle tiempo al celular de procesar el cancel()
+                    setTimeout(() => {
+                        const utter = new SpeechSynthesisUtterance(text);
+                        utter.lang = 'de-DE';
+                        utter.rate = 0.9;
+                        window.speechSynthesis.speak(utter);
+                    }, 50);
+                } catch (err) {
+                    console.warn("Voz no disponible en este equipo", err);
+                }
+            }
+
+            const music = new Audio('music.mp3'); music.loop = true; music.volume = 0.15; let musicPlaying = false;
+            const SFX = {
+                click: () => playTone(300, 'sine', 0.1, 0.05),
+                correct: () => { playTone(600, 'sine', 0.1, 0.1); setTimeout(() => playTone(800, 'sine', 0.3, 0.1), 100); },
+                wrong: () => { playTone(150, 'sawtooth', 0.3, 0.1); setTimeout(() => playTone(120, 'sawtooth', 0.3, 0.1), 150); },
+                levelUp: () => { [400, 500, 600, 800, 1000].forEach((f, i) => { setTimeout(() => playTone(f, 'square', 0.2, 0.08), i * 120); }); }
+            };
+
+            document.body.addEventListener('click', (e) => {
+                initAudio();
+                const btn = e.target.closest('.interactive-btn');
+                if (btn) { SFX.click(); }
+            });
+
+            async function saveData() {
+                if (!appData) return;
+                safeSetLocal(STORAGE_KEY, JSON.stringify(appData));
+                if (!currentUser || !currentUser.uid) return;
+                try { await window.firebaseStuff.setDoc(window.firebaseStuff.doc(window.firebaseStuff.db, "users", currentUser.uid), appData); }
+                catch (err) { console.error(err); }
+            }
+
+            function getXpNeeded(level) { return level * 100; }
+            function updateHUD() {
+                const xpNeeded = getXpNeeded(appData.level);
+                const pct = Math.min((appData.xp / xpNeeded) * 100, 100);
+                const hudLvl = document.getElementById('hud-level');
+                const hudText = document.getElementById('hud-xp-text');
+                const hudFill = document.getElementById('hud-xp-fill');
+
+                if (hudLvl) hudLvl.innerText = `LVL ${appData.level}`;
+                if (hudText) hudText.innerText = `${appData.xp} / ${xpNeeded} XP`;
+                if (hudFill) hudFill.style.width = `${pct}%`;
+            }
+
+            function addXP(amount) {
+                appData.xp += amount;
+                let xpNeeded = getXpNeeded(appData.level);
+                if (appData.xp >= xpNeeded) {
+                    appData.xp -= xpNeeded; appData.level++; SFX.levelUp(); showMascotCheer(true);
+                    const badge = document.getElementById('hud-level');
+                    if (badge) { badge.classList.add('level-up'); setTimeout(() => badge.classList.remove('level-up'), 1000); }
+                }
+                saveData(); updateHUD();
+            }
+            updateHUD();
+
+            // Firebase Auth Event
+            if (window.firebaseStuff) {
+                window.firebaseStuff.onAuthStateChanged(window.firebaseStuff.auth, async (user) => {
+                    const status = document.getElementById('login-status');
+                    if (!user) {
+                        currentUser = null; STORAGE_KEY = 'AstroVocabData_v3_guest';
+                        const guestData = safeGetLocal(STORAGE_KEY);
+                        if (guestData) { try { appData = JSON.parse(guestData); } catch (e) { } }
+                        if (!appData || !appData.level) { appData = { level: 1, xp: 0, slots: [], verbSlots: [] }; }
+                        repairDataStruct(appData); updateHUD();
+                        if (status) { status.style.color = "#ef4444"; status.innerText = "❌ No conectado"; }
+                    } else {
+                        currentUser = user; STORAGE_KEY = `AstroVocabData_v3_${user.uid}`;
+                        try {
+                            const ref = window.firebaseStuff.doc(window.firebaseStuff.db, "users", user.uid);
+                            const snap = await window.firebaseStuff.getDoc(ref);
+                            if (snap.exists()) { appData = snap.data(); }
+                            else {
+                                const localUserData = safeGetLocal('AstroVocabData_v3_guest');
+                                if (localUserData) appData = JSON.parse(localUserData);
+                                else appData = { level: 1, xp: 0, slots: [], verbSlots: [] };
+                                await saveData();
+                            }
+                        } catch (err) {
+                            const fallbackLocalData = safeGetLocal(STORAGE_KEY);
+                            if (fallbackLocalData) { try { appData = JSON.parse(fallbackLocalData); } catch (e) { } }
+                        }
+                        repairDataStruct(appData); updateHUD();
+                        if (status) { status.style.color = "#10b981"; status.innerText = "✅ " + user.email; }
+                    }
+                    showScreen('screen-menu');
+                });
+
+                window.firebaseStuff.getRedirectResult(window.firebaseStuff.auth).catch((error) => {
+                    console.error("Error recuperando el redirect:", error);
+                    const status = document.getElementById('login-status');
+                    if (status) {
+                        status.style.color = "#ef4444";
+                        status.innerText = "❌ Error de conexión";
+                    }
+                });
+            }
+
+            document.getElementById('music-toggle').addEventListener('click', () => {
+                initAudio();
+                if (!musicPlaying) { music.play(); musicPlaying = true; document.getElementById('music-toggle').innerText = '🔇'; }
+                else { music.pause(); musicPlaying = false; document.getElementById('music-toggle').innerText = '🎵'; }
+            });
+
+            // ==========================================
+            // NAVEGACIÓN Y MASCOTA
+            // ==========================================
+            function showScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active-screen'));
+                const tgt = document.getElementById(screenId);
+                if (tgt) tgt.classList.add('active-screen');
+
+                hideMascot();
+                if (screenId === 'screen-library') updateLibraryUI();
+                if (screenId === 'screen-games-menu') updateGamesMenuUI();
+
+                const topBtns = document.getElementById('top-buttons');
+                if (topBtns) topBtns.style.display = (screenId === 'screen-menu') ? 'flex' : 'none';
+            }
+
+            document.getElementById('btn-go-sim-type').addEventListener('click', () => showScreen('screen-sim-type'));
+            document.getElementById('btn-go-library').addEventListener('click', () => showScreen('screen-library'));
+
+            document.querySelectorAll('.btn-back').forEach(btn => {
+                btn.addEventListener('click', (e) => showScreen(e.target.getAttribute('data-target')));
+            });
+
+            document.querySelectorAll('.mode-select-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentSimMode = e.target.getAttribute('data-mode');
+                    showScreen('screen-games-menu');
+                });
+            });
+
+            const mascotContainer = document.getElementById('mascot-container');
+            const mascotBubble = document.getElementById('mascot-bubble');
+            const cheers = ["¡Sehr gut! +10XP 🚀", "¡Wunderbar! ✨", "¡Klasse! 🤩", "¡Weiter so! 💪"];
+            const lvlCheers = ["¡NIVEL ALCANZADO! 🏆", "¡ERES IMPARABLE! 🔥"];
+
+            function showMascotCheer(isLevelUp = false) {
+                if (!mascotContainer) return;
+                mascotContainer.classList.add('show');
+                mascotBubble.innerText = isLevelUp ? lvlCheers[Math.floor(Math.random() * lvlCheers.length)] : cheers[Math.floor(Math.random() * cheers.length)];
+                mascotBubble.classList.add('pop');
+                mascotBubble.style.borderColor = isLevelUp ? "#ffd700" : "var(--neon-cyan)";
+                setTimeout(() => mascotBubble.classList.remove('pop'), 2500);
+            }
+            function hideMascot() {
+                if (!mascotContainer) return;
+                mascotContainer.classList.remove('show');
+                mascotBubble.classList.remove('pop');
+            }
+
+            // ==========================================
+            // GESTOR DE BIBLIOTECA (VOCAB & VERBOS)
+            // ==========================================
+            const libSlotSelect = document.getElementById('lib-slot-select');
+
+            document.getElementById('lib-tab-vocab').addEventListener('click', () => { currentLibTab = 'vocab'; updateLibraryUI(); });
+            document.getElementById('lib-tab-verbs').addEventListener('click', () => { currentLibTab = 'verbs'; updateLibraryUI(); });
+
+
+            // ENTER = siguiente campo / guardar
+            function setupAutoTab(inputs, saveButtonId) {
+                inputs.forEach((id, index) => {
+                    const input = document.getElementById(id);
+                    if (!input) return;
+
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key !== 'Enter') return;
+
+                        e.preventDefault();
+
+                        if (index < inputs.length - 1) {
+                            document.getElementById(inputs[index + 1]).focus();
+                        } else {
+                            document.getElementById(saveButtonId).click();
+                        }
+                    });
+                });
+            }
+
+            // VOCABULARIO
+            setupAutoTab(
+                ['lib-word-de', 'lib-word-es'],
+                'btn-save-word'
+            );
+
+            // VERBOS REGULARES
+            setupAutoTab(
+                [
+                    'lib-verb-de',
+                    'lib-verb-es',
+                    'v-reg-ich',
+                    'v-reg-du',
+                    'v-reg-er',
+                    'v-reg-wir',
+                    'v-reg-ihr'
+                ],
+                'btn-save-verb'
+            );
+
+            // VERBOS IRREGULARES
+            setupAutoTab(
+                [
+                    'lib-verb-de',
+                    'lib-verb-es',
+                    'v-irr-ich',
+                    'v-irr-du',
+                    'v-irr-er',
+                    'v-irr-wir',
+                    'v-irr-sie',
+                    'v-irr-ihr'
+                ],
+                'btn-save-verb'
+            );
+
+            document.getElementById('lib-verb-type').addEventListener('change', (e) => {
+                if (e.target.value === 'regular') {
+                    document.getElementById('verb-inputs-regular').style.display = 'grid';
+                    document.getElementById('verb-inputs-irregular').style.display = 'none';
+                } else {
+                    document.getElementById('verb-inputs-regular').style.display = 'none';
+                    document.getElementById('verb-inputs-irregular').style.display = 'grid';
+                }
+            });
+
+            function getActiveSlots() { return currentLibTab === 'vocab' ? appData.slots : appData.verbSlots; }
+            function getSelectedSlot() { return getActiveSlots().find(s => s.id === libSlotSelect.value); }
+
+            function updateLibraryUI() {
+                const slotActual = libSlotSelect.value;
+                document.getElementById('lib-tab-vocab').classList.toggle('active', currentLibTab === 'vocab');
+                document.getElementById('lib-tab-verbs').classList.toggle('active', currentLibTab === 'verbs');
+
+                document.getElementById('vocab-creator-panel').style.display = currentLibTab === 'vocab' ? 'block' : 'none';
+                document.getElementById('verb-creator-panel').style.display = currentLibTab === 'verbs' ? 'block' : 'none';
+                document.getElementById('lbl-tus-listas').innerText = currentLibTab === 'vocab' ? 'TUS LISTAS (Vocabulario)' : 'TUS LISTAS (Verbos)';
+
+                libSlotSelect.innerHTML = '';
+                const slots = getActiveSlots();
+                slots.forEach(slot => {
+                    const count = currentLibTab === 'vocab' ? slot.words.length : slot.verbs.length;
+                    const opt = document.createElement('option');
+                    opt.value = slot.id; opt.innerText = `${slot.name} (${count})`;
+                    libSlotSelect.appendChild(opt);
+                });
+
+                if (slots.length === 0) {
+                    document.getElementById('vocab-creator-panel').style.display = 'none';
+                    document.getElementById('verb-creator-panel').style.display = 'none';
+                    document.getElementById('lib-word-list').innerHTML = '<p style="text-align:center;">Crea una lista primero.</p>';
+                } else {
+                    renderItemsList();
+                }
+
+                if (slotActual) {
+                    libSlotSelect.value = slotActual;
+                }
+            }
+
+            libSlotSelect.addEventListener('change', renderItemsList);
+            document.getElementById('sort-words').addEventListener('change', renderItemsList);
+
+            document.getElementById('btn-create-slot').addEventListener('click', () => {
+                const name = document.getElementById('new-slot-name').value.trim();
+                if (!name) return alert('Escribe un nombre para la lista.');
+                const newSlot = { id: 'slot_' + Date.now(), name: name };
+                if (currentLibTab === 'vocab') { newSlot.words = []; appData.slots.push(newSlot); }
+                else { newSlot.verbs = []; appData.verbSlots.push(newSlot); }
+                saveData(); document.getElementById('new-slot-name').value = '';
+                updateLibraryUI(); libSlotSelect.value = newSlot.id; renderItemsList();
+            });
+
+            document.getElementById('btn-delete-slot').addEventListener('click', () => {
+                if (getActiveSlots().length === 0) return;
+                if (confirm('¿Seguro que quieres borrar esta lista?')) {
+                    if (currentLibTab === 'vocab') appData.slots = appData.slots.filter(s => s.id !== libSlotSelect.value);
+                    else appData.verbSlots = appData.verbSlots.filter(s => s.id !== libSlotSelect.value);
+                    saveData(); updateLibraryUI();
+                }
+            });
+
+            document.getElementById('btn-save-word').addEventListener('click', () => {
+                const slot = getSelectedSlot();
+                if (!slot) return;
+
+                const de = document.getElementById('lib-word-de').value.trim();
+                const es = document.getElementById('lib-word-es').value.trim();
+                const art = document.getElementById('lib-article').value;
+
+                if (!de || !es) return alert('Llena ambos campos.');
+
+                const slotActual = libSlotSelect.value;
+
+                slot.words.unshift({
+                    id: Date.now(),
+                    de: de,
+                    es: es,
+                    art: art,
+                    seen: 0,
+                    correct: 0,
+                    wrong: 0
+                });
+
+                saveData();
+                updateLibraryUI();
+
+                libSlotSelect.value = slotActual;
+
+                document.getElementById('lib-word-de').value = '';
+                document.getElementById('lib-word-es').value = '';
+                document.getElementById('lib-word-de').focus();
+            });
+
+            document.getElementById('btn-save-verb').addEventListener('click', () => {
+                const slot = getSelectedSlot(); if (!slot) return;
+                const de = document.getElementById('lib-verb-de').value.trim();
+                const es = document.getElementById('lib-verb-es').value.trim();
+                const type = document.getElementById('lib-verb-type').value;
+
+                if (!de || !es) return alert('Falta verbo en alemán o español.');
+
+                let conjs = {};
+                if (type === 'regular') {
+                    conjs['ich'] = document.getElementById('v-reg-ich').value.trim();
+                    conjs['du'] = document.getElementById('v-reg-du').value.trim();
+                    conjs['er/sie/es'] = document.getElementById('v-reg-er').value.trim();
+                    conjs['wir/sie/Sie'] = document.getElementById('v-reg-wir').value.trim();
+                    conjs['ihr'] = document.getElementById('v-reg-ihr').value.trim();
+                } else {
+                    conjs['ich'] = document.getElementById('v-irr-ich').value.trim();
+                    conjs['du'] = document.getElementById('v-irr-du').value.trim();
+                    conjs['er/sie/es'] = document.getElementById('v-irr-er').value.trim();
+                    conjs['wir'] = document.getElementById('v-irr-wir').value.trim();
+                    conjs['sie/Sie'] = document.getElementById('v-irr-sie').value.trim();
+                    conjs['ihr'] = document.getElementById('v-irr-ihr').value.trim();
+                }
+
+                const emptyVals = Object.values(conjs).some(v => v === "");
+                if (emptyVals) { if (!confirm("Faltan conjugaciones. ¿Guardar de todos modos?")) return; }
+
+                const slotActual = libSlotSelect.value;
+
+                slot.verbs.unshift({ id: Date.now(), de: de, es: es, type: type, conjugations: conjs, seen: 0, correct: 0, wrong: 0 });
+
+                saveData();
+                updateLibraryUI();
+
+                libSlotSelect.value = slotActual;
+
+                document.querySelectorAll('#verb-creator-panel input[type="text"]').forEach(inp => inp.value = '');
+                document.getElementById('lib-verb-de').focus();
+            });
+
+            function getAccuracy(item) {
+                if (!item.seen || item.seen === 0) return 100;
+                return Math.round((item.correct / item.seen) * 100);
+            }
+
+            function renderItemsList() {
+                const slot = getSelectedSlot();
+                const list = document.getElementById('lib-word-list'); list.innerHTML = '';
+                if (!slot) return;
+
+                let items = currentLibTab === 'vocab' ? [...slot.words] : [...slot.verbs];
+                const sortMode = document.getElementById('sort-words')?.value;
+
+                if (sortMode === 'worst') items.sort((a, b) => getAccuracy(a) - getAccuracy(b));
+                else if (sortMode === 'best') items.sort((a, b) => getAccuracy(b) - getAccuracy(a));
+                else if (sortMode === 'seen') items.sort((a, b) => b.seen - a.seen);
+                else if (sortMode === 'new') items.sort((a, b) => a.seen - b.seen);
+
+                items.forEach(item => {
+                    const accuracy = getAccuracy(item);
+                    const div = document.createElement('div'); div.className = 'word-item';
+                    let mainText = item.de;
+                    let subText = item.es;
+
+                    if (currentLibTab === 'vocab' && item.art !== 'ninguno') {
+                        mainText = `<span class="art-${item.art}">${item.art}</span> ${item.de}`;
+                    } else if (currentLibTab === 'verbs') {
+                        subText = `${item.es} <span style="font-size:0.8rem; color:var(--neon-purple);">[${item.type}]</span>`;
+                    }
+
+                    let color = '#ef4444';
+                    if (accuracy >= 80) color = '#10b981'; else if (accuracy >= 50) color = '#ffd700';
+
+                    div.innerHTML = `
+                        <div style="display:flex;align-items:center;gap:15px;width:100%;justify-content:space-between;">
+                            <div style="display:flex;align-items:center;gap:15px;">
+                                <div class="mastery-circle" style="position:static;width:60px;height:60px;border-color:${color};flex-shrink:0;">
+                                    <div class="mastery-inner">${accuracy}%</div>
+                                </div>
+                                <div>
+                                    <div class="de-text">${mainText}</div>
+                                    <div class="es-text">${subText}<br>📊 ${item.correct}/${item.seen}</div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-danger btn-del interactive-btn" data-id="${item.id}" style="width:50px;min-width:50px;height:50px;margin:0;flex-shrink:0;">X</button>
+                        </div>`;
+                    list.appendChild(div);
+                });
+
+                document.querySelectorAll('.btn-del').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.closest('button').getAttribute('data-id'));
+                        if (currentLibTab === 'vocab') slot.words = slot.words.filter(w => w.id !== id);
+                        else slot.verbs = slot.verbs.filter(v => v.id !== id);
+                        saveData(); updateLibraryUI();
+                    });
+                });
+            }
+
+            // ==========================================
+            // SELECCIÓN Y MOTOR DE JUEGOS
+            // ==========================================
+            function updateGamesMenuUI() {
+                const list = document.getElementById('games-checkbox-list'); list.innerHTML = '';
+                const slots = currentSimMode === 'vocab' ? appData.slots : appData.verbSlots;
+
+                document.getElementById('lbl-game-slots').innerText = `1. SELECCIONA LISTAS (${currentSimMode === 'vocab' ? 'Vocabulario' : 'Verbos'})`;
+                document.getElementById('vocab-games').style.display = currentSimMode === 'vocab' ? 'grid' : 'none';
+                document.getElementById('verb-games').style.display = currentSimMode === 'verbs' ? 'grid' : 'none';
+
+                if (slots.length === 0) return list.innerHTML = `<p>No tienes listas de ${currentSimMode}.</p>`;
+
+                let coverageBtn = document.getElementById('coverage-toggle-btn');
+
+                if (!coverageBtn) {
+                    document.getElementById('games-checkbox-list').insertAdjacentHTML(
+                        'beforebegin',
+                        `
+        <button
+            id="coverage-toggle-btn"
+            type="button"
+            class="btn-primary interactive-btn"
+            style="margin-bottom:15px;"
+        >
+            🎯 Cobertura Total: OFF
+        </button>
+        `
+                    );
+
+                    coverageBtn = document.getElementById('coverage-toggle-btn');
+
+                    coverageBtn.addEventListener('click', () => {
+                        coverageMode = !coverageMode;
+
+                        coverageBtn.textContent =
+                            `🎯 Cobertura Total: ${coverageMode ? 'ON' : 'OFF'}`;
+                    });
+                }
+
+                slots.forEach((slot, i) => {
+                    const count = currentSimMode === 'vocab' ? slot.words.length : slot.verbs.length;
+                    list.innerHTML += `
+                        <label class="checkbox-item">
+                            <input type="checkbox" class="slot-checkbox" value="${slot.id}" ${i === 0 ? 'checked' : ''}>
+                            <span style="font-size: 1.15rem; font-weight:bold;">${slot.name} (${count})</span>
+                        </label>`;
+                });
+            }
+
+            let coverageMode = false; let coverageQueue = [];
+            let currentGameType = 0; let playingItems = []; let currentItemObj = null; let recentItems = [];
+            let acceptingAnswer = true;
+            const gameContainer = document.getElementById('game-container');
+
+            document.querySelectorAll('.game-launcher').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentGameType = parseInt(e.target.closest('button').getAttribute('data-game'));
+                    let items = [];
+                    const slots = currentSimMode === 'vocab' ? appData.slots : appData.verbSlots;
+
+                    document.querySelectorAll('.slot-checkbox:checked').forEach(cb => {
+                        const s = slots.find(s => s.id === cb.value);
+                        if (s) {
+                            if (currentSimMode === 'vocab') items = items.concat(s.words);
+                            else items = items.concat(s.verbs);
+                        }
+                    });
+
+                    if (items.length === 0) return alert('Selecciona listas con elementos.');
+
+                    if (currentSimMode === 'vocab') {
+                        if (currentGameType === 2) {
+                            items = items.filter(w => w.art !== 'ninguno');
+                            if (items.length === 0) return alert('No hay palabras con artículos (der/die/das).');
+                        }
+                        if ((currentGameType === 3 || currentGameType === 4) && items.length < 4) return alert('Faltan palabras (Mínimo 4).');
+                    }
+
+                    playingItems = items;
+                    if (coverageMode) {
+                        coverageQueue = shuffle([...items]);
+                    }
+                    const titles = ["", "FLASHCARDS", "ARTÍCULOS", "🇩🇪 ➔ 🇪🇸", "🇪🇸 ➔ 🇩🇪", "ESCRITURA PURA", "SCRAMBLE", "CONJUGACIÓN", "UNIR PRONOMBRES"];
+                    document.getElementById('game-title').innerText = titles[currentGameType];
+                    showScreen('screen-game-active'); mascotContainer.classList.add('show');
+                    nextQuestion();
+                });
+            });
+
+            function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1));[arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+            function getFormatDe(w) { return w.art && w.art !== 'ninguno' ? `<span class="art-${w.art}">${w.art}</span> ${w.de}` : w.de; }
+
+            function nextQuestion() {
+                try {
+                    acceptingAnswer = true;
+                    gameContainer.innerHTML = '';
+
+                    if (coverageMode) {
+
+                        if (coverageQueue.length === 0) {
+                            gameContainer.innerHTML = `
+            <h2>🎉 Ronda completada</h2>
+            <p>Has repasado todas las palabras.</p>
+        `;
+                            return;
+                        }
+
+                        currentItemObj = coverageQueue.shift();
+
+                        if (currentSimMode === 'vocab') {
+                            if (currentGameType === 1) buildGame1();
+                            else if (currentGameType === 2) buildGame2();
+                            else if (currentGameType === 3) buildMultipleChoice(true);
+                            else if (currentGameType === 4) buildMultipleChoice(false);
+                            else if (currentGameType === 5) buildGame5();
+                            else if (currentGameType === 6) buildGame6();
+                        } else if (currentSimMode === 'verbs') {
+                            if (currentGameType === 7) buildVerbGame1();
+                            else if (currentGameType === 8) buildVerbGame2();
+                        }
+
+                        return;
+                    }
+
+                    let available = playingItems.filter(i => !recentItems.includes(i.id));
+                    if (available.length === 0) { recentItems = []; available = [...playingItems]; }
+
+                    const weighted = [];
+                    available.forEach(item => {
+                        const accuracy = getAccuracy(item); let weight = 1;
+                        if (item.seen === 0) weight = 6;
+                        else if (accuracy < 40) weight = 5;
+                        else if (accuracy < 60) weight = 4;
+                        else if (accuracy < 80) weight = 2;
+                        for (let i = 0; i < weight; i++) weighted.push(item);
+                    });
+
+                    currentItemObj = weighted[Math.floor(Math.random() * weighted.length)];
+
+                    // Failsafe por si no hay items
+                    if (!currentItemObj) {
+                        gameContainer.innerHTML = '<p>No hay suficientes datos. Regresa y elige otra lista.</p>';
+                        return;
+                    }
+
+                    recentItems.push(currentItemObj.id);
+                    if (recentItems.length > 5) recentItems.shift();
+
+                    if (currentSimMode === 'vocab') {
+                        if (currentGameType === 1) buildGame1();
+                        else if (currentGameType === 2) buildGame2();
+                        else if (currentGameType === 3) buildMultipleChoice(true);
+                        else if (currentGameType === 4) buildMultipleChoice(false);
+                        else if (currentGameType === 5) buildGame5();
+                        else if (currentGameType === 6) buildGame6();
+                    } else if (currentSimMode === 'verbs') {
+                        if (currentGameType === 7) buildVerbGame1();
+                        else if (currentGameType === 8) buildVerbGame2();
+                    }
+                } catch (err) {
+                    console.error("Error cargando siguiente pregunta:", err);
+                }
+            }
+
+            // ==========================================
+            // FIX ANTICOLAPSO EN WIN/LOSE
+            // ==========================================
+            function triggerWin() {
+                if (!acceptingAnswer) return;
+                acceptingAnswer = false;
+
+                try {
+                    SFX.correct();
+
+                    gameContainer.classList.add('correct-glow');
+                    setTimeout(() => {
+                        gameContainer.classList.remove('correct-glow');
+                    }, 700);
+
+                    currentItemObj.seen++;
+                    currentItemObj.correct++;
+
+                    addXP(10);
+
+                    renderItemsList();
+                    saveData();
+
+                    const fb = document.getElementById('fb-text');
+
+                    if (fb) {
+                        fb.innerHTML =
+                            '<span class="correct-txt">¡EXCELENTE! +10 XP</span>';
+                    }
+
+                    showMascotCheer();
+
+                    if (currentSimMode === 'vocab') {
+                        speakGerman(
+                            currentItemObj.art &&
+                                currentItemObj.art !== 'ninguno'
+                                ? `${currentItemObj.art} ${currentItemObj.de}`
+                                : currentItemObj.de
+                        );
+                    }
+
+                } catch (error) {
+                    console.warn(
+                        "Error secundario en win (ignorado):",
+                        error
+                    );
+                } finally {
+                    setTimeout(nextQuestion, 1200);
+                }
+            }
+            function triggerLose(msg, autoNextDelay = 0) {
+                if (!acceptingAnswer) return;
+
+                try {
+
+                    SFX.wrong();
+
+                    currentItemObj.seen++;
+                    currentItemObj.wrong++;
+
+                    if (coverageMode) {
+
+                        const minPos = Math.min(3, coverageQueue.length);
+                        const maxPos = Math.min(8, coverageQueue.length);
+
+                        const randomPos =
+                            Math.floor(
+                                Math.random() * (maxPos - minPos + 1)
+                            ) + minPos;
+
+                        coverageQueue.splice(
+                            randomPos,
+                            0,
+                            currentItemObj
+                        );
+                    }
+
+                    saveData();
+
+                    const fb = document.getElementById('fb-text');
+
+                    if (fb) {
+                        fb.innerHTML =
+                            `<span class="wrong-txt">${msg}</span>`;
+                    }
+
+                } catch (error) {
+                    console.warn(
+                        "Error secundario en lose (ignorado):",
+                        error
+                    );
+                }
+
+                if (autoNextDelay > 0) {
+                    acceptingAnswer = false;
+                    setTimeout(nextQuestion, autoNextDelay);
+                }
+            }
+            function createMasteryCircle(item) {
+                const acc = getAccuracy(item);
+                let color = '#ef4444'; if (acc >= 80) color = '#10b981'; else if (acc >= 50) color = '#ffd700';
+                return `<div class="mastery-circle" style="border-color:${color}"><div class="mastery-inner">${acc}%</div></div>`;
+            }
+
+            // ================== JUEGOS VOCABULARIO ==================
+            function buildGame1() {
+                gameContainer.innerHTML = `
+                    ${createMasteryCircle(currentItemObj)}
+                    <div class="flashcard-container"><div class="flashcard" id="fc-card">
+                        <div class="flashcard-face flashcard-front"><span style="font-size:1.2rem;color:var(--text-muted);">Traducción</span><span>${currentItemObj.es}</span></div>
+                        <div class="flashcard-face flashcard-back">${getFormatDe(currentItemObj)}</div>
+                    </div></div>
+                    <div style="display:flex;gap:10px;width:100%;opacity:0;transition:opacity 0.5s;" id="fc-controls">
+                        <button type="button" class="btn-danger interactive-btn" id="btn-fc-no">Repasar</button>
+                        <button type="button" class="btn-primary interactive-btn" id="btn-fc-yes" style="border-color:var(--color-das);">Me la sabía</button>
+                    </div>`;
+                const card = document.getElementById('fc-card');
+                card.addEventListener('click', () => { card.classList.add('flipped'); document.getElementById('fc-controls').style.opacity = '1'; SFX.click(); });
+                document.getElementById('btn-fc-no').addEventListener('click', () => { SFX.click(); triggerLose("A repasar", 500); });
+                document.getElementById('btn-fc-yes').addEventListener('click', () => { triggerWin(); });
+            }
+
+            function buildGame2() {
+                gameContainer.innerHTML = `
+                    ${createMasteryCircle(currentItemObj)}
+                    <div class="question-text">${currentItemObj.de}</div>
+                    <button type="button" class="btn-primary interactive-btn" data-ans="der" style="border-color:var(--color-der);">der (Masculino)</button>
+                    <button type="button" class="btn-primary interactive-btn" data-ans="die" style="border-color:var(--color-die);">die (Femenino)</button>
+                    <button type="button" class="btn-primary interactive-btn" data-ans="das" style="border-color:var(--color-das);">das (Neutro)</button>
+                    <div class="feedback-text" id="fb-text"></div>`;
+                document.querySelectorAll('.btn-primary[data-ans]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        if (e.target.getAttribute('data-ans') === currentItemObj.art) triggerWin();
+                        else { triggerLose(`Era ${currentItemObj.art}`); e.target.style.opacity = '0.3'; }
+                    });
+                });
+            }
+
+            function buildMultipleChoice(isDeToEs) {
+                let pool = shuffle(playingItems.filter(w => w.id !== currentItemObj.id)).slice(0, 3);
+                let options = shuffle([currentItemObj, ...pool]);
+
+                gameContainer.innerHTML = `
+                    ${createMasteryCircle(currentItemObj)}
+                    <div class="question-text">${isDeToEs ? getFormatDe(currentItemObj) : currentItemObj.es}</div>
+                    <div id="mc-opts" style="width:100%;"></div>
+                    <div class="feedback-text" id="fb-text"></div>`;
+
+                options.forEach(opt => {
+                    const btn = document.createElement('button'); btn.className = "btn-primary interactive-btn";
+                    btn.innerHTML = isDeToEs ? opt.es : getFormatDe(opt);
+                    btn.addEventListener('click', () => {
+                        if (opt.id === currentItemObj.id) { btn.style.background = 'var(--color-das)'; triggerWin(); }
+                        else { triggerLose('¡Fallo!'); btn.style.opacity = '0.3'; }
+                    });
+                    document.getElementById('mc-opts').appendChild(btn);
+                });
+            }
+
+            function buildGame5() {
+                const needsArt = currentItemObj.art && currentItemObj.art !== 'ninguno';
+                gameContainer.innerHTML = `
+                    ${createMasteryCircle(currentItemObj)}
+                    <div class="question-text">${currentItemObj.es}</div>
+                    <div style="width:100%;color:var(--neon-cyan);margin-bottom:15px;text-align:center;font-weight:bold;">
+                        ${needsArt ? 'Incluye el artículo (ej: der Apfel)' : 'Solo la palabra'}
+                    </div>
+                    <input type="text" id="type-word" placeholder="..." autocomplete="off" style="text-align:center;font-size:1.5rem;">
+                    <button type="button" class="btn-primary interactive-btn" id="btn-check">COMPROBAR</button>
+                    <div class="feedback-text" id="fb-text"></div>`;
+
+                const input = document.getElementById('type-word'); input.focus();
+                const check = () => {
+                    if (!acceptingAnswer) return;
+                    const ans = input.value.trim().toLowerCase();
+                    const exp = (needsArt ? `${currentItemObj.art} ${currentItemObj.de}` : currentItemObj.de).toLowerCase();
+                    if (ans === exp) triggerWin(); else { triggerLose(`Era: ${needsArt ? currentItemObj.art + ' ' + currentItemObj.de : currentItemObj.de}`, 2500); }
+                };
+                document.getElementById('btn-check').addEventListener('click', check);
+                // Teclado móvil compatible
+                input.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.keyCode === 13) { SFX.click(); check(); } });
+            }
+
+            function buildGame6() {
+                let chars = currentItemObj.de.split(''); shuffle(chars);
+                if (chars.join('') === currentItemObj.de && chars.length > 1) [chars[0], chars[1]] = [chars[1], chars[0]];
+
+                gameContainer.innerHTML = `
+                    ${createMasteryCircle(currentItemObj)}
+                    <div style="font-size:1.3rem;color:var(--text-muted);margin-bottom:10px;font-weight:bold;">${currentItemObj.es}</div>
+                    <div class="scramble-text">${chars.join('')}</div>
+                    <input type="text" id="scr-word" placeholder="..." autocomplete="off" style="text-align:center;font-size:1.5rem;">
+                    <button type="button" class="btn-primary interactive-btn" id="btn-check-scr">VERIFICAR</button>
+                    <div class="feedback-text" id="fb-text"></div>`;
+
+                const input = document.getElementById('scr-word'); input.focus();
+                const check = () => {
+                    if (!acceptingAnswer) return;
+                    if (input.value.trim().toLowerCase() === currentItemObj.de.toLowerCase()) triggerWin();
+                    else triggerLose('Intenta de nuevo');
+                };
+                document.getElementById('btn-check-scr').addEventListener('click', check);
+                input.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.keyCode === 13) { SFX.click(); check(); } });
+            }
+
+            // ================== JUEGOS VERBOS ==================
+
+            function buildVerbGame1() {
+                const pronouns = Object.keys(currentItemObj.conjugations);
+                const randomPronoun = pronouns[Math.floor(Math.random() * pronouns.length)];
+                const correctAnswer = currentItemObj.conjugations[randomPronoun];
+
+                gameContainer.innerHTML = `
+                    ${createMasteryCircle(currentItemObj)}
+                    <div style="font-size:1.3rem;color:var(--text-muted);margin-bottom:5px;font-weight:bold;text-transform:uppercase;">${currentItemObj.es}</div>
+                    <div class="question-text" style="color:var(--neon-purple);">${currentItemObj.de}</div>
+                    
+                    <div style="display:flex; align-items:center; gap:15px; width:100%; justify-content:center; margin-bottom:20px;">
+                        <div style="font-size:1.8rem; font-weight:900; color:var(--neon-cyan);">${randomPronoun}</div>
+                        <input type="text" id="type-verb" placeholder="..." autocomplete="off" style="text-align:center;font-size:1.5rem; margin-bottom:0; max-width:200px;">
+                    </div>
+                    
+                    <button type="button" class="btn-primary interactive-btn" id="btn-check-verb">COMPROBAR</button>
+                    <div class="feedback-text" id="fb-text"></div>`;
+
+                const input = document.getElementById('type-verb'); input.focus();
+                const check = () => {
+                    if (!acceptingAnswer) return;
+                    const ans = input.value.trim().toLowerCase();
+                    if (ans === correctAnswer.toLowerCase()) {
+                        speakGerman(correctAnswer);
+                        triggerWin();
+                    }
+                    else { triggerLose(`Era: ${correctAnswer}`, 2500); }
+                };
+                document.getElementById('btn-check-verb').addEventListener('click', check);
+                input.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.keyCode === 13) { SFX.click(); check(); } });
+            }
+
+            function buildVerbGame2() {
+                const keys = Object.keys(currentItemObj.conjugations);
+                const conjs = keys.map(k => ({ pron: k, text: currentItemObj.conjugations[k] }));
+                shuffle(conjs);
+
+                let selectedPronoun = null;
+                let matchesFound = 0;
+                const totalMatches = keys.length;
+
+                gameContainer.innerHTML = `
+                    <div style="font-size:1.5rem;font-weight:900;color:var(--neon-purple);margin-bottom:5px;">${currentItemObj.de}</div>
+                    <div style="font-size:1.1rem;color:var(--text-muted);margin-bottom:20px;">${currentItemObj.es}</div>
+                    
+                    <div class="match-grid">
+                        <div class="match-col" id="col-pronouns">
+                            ${keys.map(k => `<button class="btn-primary match-btn pron-btn interactive-btn" data-val="${k}">${k}</button>`).join('')}
+                        </div>
+                        <div class="match-col" id="col-conjs">
+                            ${conjs.map(c => `<button class="btn-primary match-btn conj-btn interactive-btn" style="background:var(--bg-light); border-color:var(--neon-purple);" data-pron="${c.pron}">${c.text}</button>`).join('')}
+                        </div>
+                    </div>
+                    <div class="feedback-text" id="fb-text"></div>
+                `;
+
+                const pBtns = document.querySelectorAll('.pron-btn');
+                const cBtns = document.querySelectorAll('.conj-btn');
+
+                pBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        SFX.click();
+                        pBtns.forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        selectedPronoun = btn.getAttribute('data-val');
+                    });
+                });
+
+                cBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        if (!selectedPronoun) return;
+
+                        const targetPron = btn.getAttribute('data-pron');
+
+                        const targetText = btn.textContent.trim();
+                        const correctText = currentItemObj.conjugations[selectedPronoun];
+
+                        if (targetText === correctText) {
+                            SFX.correct();
+                            btn.classList.add('matched');
+                            const pBtn = document.querySelector(`.pron-btn[data-val="${selectedPronoun}"]`);
+                            pBtn.classList.add('matched');
+                            pBtn.classList.remove('selected');
+                            selectedPronoun = null;
+                            matchesFound++;
+
+                            if (matchesFound === totalMatches) { setTimeout(triggerWin, 500); }
+                        } else {
+                            SFX.wrong();
+                            btn.style.borderColor = "var(--color-die)";
+                            setTimeout(() => { btn.style.borderColor = "var(--neon-purple)"; }, 500);
+                        }
+                    });
+                });
+            }
+
+            // Listener de Scroll para efecto parallax
+            window.addEventListener('scroll', () => {
+                const neb = document.querySelector('.nebula');
+                if (neb) neb.style.transform = `translateY(${window.scrollY * 0.1}px)`;
+            });
+            window.addEventListener('beforeunload', () => {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            });
+
+        })(); // FIN DE FUNCIÓN AUTOEJECUTABLE
+    </script>
+</body>
+
+</html>
